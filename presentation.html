@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SINOP Grades Portal — Presentation</title>
+    <link rel="icon" type="image/png" href="assets/sinop-logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --graphite: #1c1f3a;
+        --graphite-soft: #282c50;
+        --canvas: #ffffff;
+        --surface: #f8fafc;
+        --chalk: #1b5845;
+        --chalk-soft: #e7f4ef;
+        --highlighter: #ffe45c;
+        --ruby: #b1223f;
+        --ruby-soft: #fdf2f4;
+        --periwinkle: #c9ccff;
+        --periwinkle-soft: #eef0ff;
+        --border: #e5e7eb;
+        --muted: #5a5e73;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+        background: #0f1224;
+        font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+        color: var(--graphite);
+        user-select: none;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* Fullscreen 16:9 Stage */
+      .stage {
+        position: relative;
+        width: 100dvw;
+        height: 100dvh;
+        display: grid;
+        place-items: center;
+      }
+
+      .deck {
+        position: relative;
+        width: min(100dvw, calc(100dvh * 16 / 9));
+        height: min(100dvh, calc(100dvw * 9 / 16));
+        background: var(--canvas);
+        overflow: hidden;
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+      }
+
+      /* Thin Progress Line (PowerPoint-clean, no buttons or hints) */
+      .progress-track {
+        position: absolute;
+        inset-block-end: 0;
+        inset-inline: 0;
+        height: 4px;
+        background: rgba(28, 31, 58, 0.08);
+        z-index: 20;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--chalk);
+        transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* Slide Base & Smooth Transitions */
+      .slide {
+        position: absolute;
+        inset: 0;
+        padding: clamp(2.2rem, 5vw, 4.5rem) clamp(2.5rem, 6vw, 5.5rem);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateX(48px) scale(0.985);
+        transition:
+          opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .slide.is-prev {
+        transform: translateX(-48px) scale(0.985);
+      }
+      .slide.is-active {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(0) scale(1);
+        z-index: 2;
+      }
+
+      /* Slide Themes */
+      .slide-dark {
+        background: var(--graphite);
+        color: #fff;
+      }
+      .slide-dark .eyebrow {
+        background: var(--highlighter);
+        color: var(--graphite);
+      }
+      .slide-dark p.lead {
+        color: rgba(255, 255, 255, 0.8);
+      }
+      .slide-chalk {
+        background: var(--chalk);
+        color: #fff;
+      }
+      .slide-chalk .eyebrow {
+        background: var(--highlighter);
+        color: var(--graphite);
+      }
+      .slide-chalk p.lead {
+        color: rgba(255, 255, 255, 0.86);
+      }
+      .slide-soft {
+        background: var(--surface);
+      }
+
+      /* Staggered Entry Motion */
+      .slide .anim {
+        opacity: 0;
+        transform: translateY(20px);
+        transition:
+          opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .slide.is-active .anim {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .slide.is-active .d1 { transition-delay: 0.08s; }
+      .slide.is-active .d2 { transition-delay: 0.16s; }
+      .slide.is-active .d3 { transition-delay: 0.24s; }
+      .slide.is-active .d4 { transition-delay: 0.32s; }
+      .slide.is-active .d5 { transition-delay: 0.40s; }
+
+      /* Subtle Ambient Graphics */
+      .orb {
+        position: absolute;
+        border-radius: 999px;
+        pointer-events: none;
+        filter: blur(2px);
+        animation: floatSlow 9s ease-in-out infinite;
+      }
+      @keyframes floatSlow {
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-16px) scale(1.04); }
+      }
+      @keyframes pulseSoft {
+        0%, 100% { transform: scale(1); opacity: 0.9; }
+        50% { transform: scale(1.05); opacity: 1; }
+      }
+      @keyframes flowDash {
+        to { stroke-dashoffset: -36; }
+      }
+
+      /* Typography */
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        align-self: flex-start;
+        padding: 0.32rem 0.9rem;
+        border-radius: 999px;
+        background: var(--periwinkle);
+        color: var(--graphite);
+        font-size: clamp(0.68rem, 1.05vw, 0.88rem);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin-bottom: 1.2rem;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2.1rem, 4.6vw, 4.1rem);
+        line-height: 1.08;
+        letter-spacing: -0.025em;
+        font-weight: 800;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: clamp(1.65rem, 3.3vw, 2.95rem);
+        line-height: 1.14;
+        letter-spacing: -0.02em;
+        font-weight: 700;
+      }
+
+      h3 {
+        margin: 0 0 0.35rem;
+        font-size: clamp(0.95rem, 1.35vw, 1.2rem);
+        font-weight: 700;
+      }
+
+      p.lead {
+        margin: 0.9rem 0 0;
+        font-size: clamp(0.9rem, 1.45vw, 1.28rem);
+        line-height: 1.55;
+        color: var(--muted);
+        max-width: 44rem;
+      }
+
+      .tabular-nums { font-variant-numeric: tabular-nums; }
+
+      /* Layouts */
+      .split {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: clamp(1.8rem, 4vw, 4rem);
+        align-items: center;
+      }
+      .split-even {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(1.5rem, 3vw, 2.75rem);
+        align-items: stretch;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: clamp(1rem, 2vw, 1.65rem);
+        margin-top: clamp(1.4rem, 2.8vw, 2.4rem);
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: clamp(0.9rem, 1.8vw, 1.4rem);
+        margin-top: clamp(1.2rem, 2.4vw, 2rem);
+      }
+
+      /* Cards */
+      .card {
+        background: var(--canvas);
+        border: 1px solid var(--border);
+        border-radius: 1.1rem;
+        padding: clamp(1rem, 2vw, 1.65rem);
+        box-shadow: 0 12px 32px -22px rgba(28, 31, 58, 0.25);
+      }
+      .card-ruby {
+        border-top: 5px solid var(--ruby);
+        background: var(--ruby-soft);
+        border-color: #f3c8d1;
+      }
+      .card-chalk {
+        border-top: 5px solid var(--chalk);
+        background: var(--chalk-soft);
+        border-color: #b7ded0;
+      }
+      .card-featured {
+        border: 2.5px solid var(--chalk);
+        box-shadow: 0 22px 48px -26px rgba(27, 88, 69, 0.35);
+      }
+
+      /* Brand Top Corner Badge (subtle, static) */
+      .brand-mark {
+        position: absolute;
+        inset-block-start: clamp(1.1rem, 2.2vw, 1.85rem);
+        inset-inline-start: clamp(1.6rem, 3.2vw, 2.6rem);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: clamp(0.68rem, 0.95vw, 0.82rem);
+        font-weight: 700;
+        opacity: 0.82;
+        z-index: 10;
+      }
+      .brand-mark img {
+        width: 1.55em;
+        height: 1.55em;
+        object-fit: contain;
+        border-radius: 0.3em;
+      }
+      .slide-num {
+        position: absolute;
+        inset-block-end: clamp(0.9rem, 1.8vw, 1.4rem);
+        inset-inline-end: clamp(1.5rem, 3vw, 2.4rem);
+        font-size: clamp(0.66rem, 0.9vw, 0.78rem);
+        font-weight: 600;
+        opacity: 0.45;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Mock Sheet Graphic */
+      .mock-sheet {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 24px 55px -28px rgba(28, 31, 58, 0.32);
+      }
+      .mock-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.65rem 1rem;
+        background: var(--graphite);
+        color: #fff;
+        font-size: clamp(0.68rem, 1vw, 0.82rem);
+        font-weight: 600;
+      }
+      .term-pills {
+        display: flex;
+        gap: 0.45rem;
+        padding: 0.6rem 0.9rem;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+      }
+      .pill {
+        padding: 0.2rem 0.65rem;
+        border-radius: 999px;
+        font-size: clamp(0.62rem, 0.85vw, 0.72rem);
+        font-weight: 700;
+        border: 1px solid transparent;
+      }
+      .pill-t1 { background: #eef0ff; color: var(--graphite); border-color: #c7d2fe; }
+      .pill-t2 { background: #e7f4ef; color: var(--chalk); border-color: #b7ded0; }
+      .pill-t3 { background: #fff7db; color: #854d0e; border-color: #fde68a; }
+      .pill-fin { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+      .pill-do { background: var(--ruby-soft); color: var(--ruby); }
+      .mock-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: clamp(0.68rem, 1vw, 0.84rem);
+      }
+      .mock-table th,
+      .mock-table td {
+        padding: 0.52rem 0.85rem;
+        border-bottom: 1px solid #f1f5f9;
+        text-align: left;
+      }
+      .mock-table th {
+        font-size: 0.68em;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        background: var(--surface);
+      }
+      .mock-table .r { text-align: right; }
+      .mock-table tr.is-do td { color: #94a3b8; background: #fcfcfd; }
+
+      /* Step Circles */
+      .step-circle {
+        width: 2.3rem;
+        height: 2.3rem;
+        border-radius: 999px;
+        background: var(--graphite);
+        color: #fff;
+        font-weight: 800;
+        display: grid;
+        place-items: center;
+        margin-bottom: 0.85rem;
+        font-size: 1rem;
+      }
+
+      /* Pricing Numbers */
+      .strike {
+        font-size: clamp(0.75rem, 1vw, 0.9rem);
+        color: #94a3b8;
+        text-decoration: line-through;
+      }
+      .price {
+        font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+        font-weight: 800;
+        line-height: 1.05;
+        color: var(--graphite);
+      }
+      .price-note {
+        font-size: clamp(0.68rem, 0.95vw, 0.82rem);
+        color: var(--chalk);
+        font-weight: 600;
+        margin-top: 0.2rem;
+      }
+      .bullet-list {
+        list-style: none;
+        margin: 0.85rem 0 0;
+        padding: 0;
+        display: grid;
+        gap: 0.48rem;
+        font-size: clamp(0.74rem, 1.05vw, 0.92rem);
+      }
+      .bullet-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+
+      /* Animated Diagram Nodes */
+      .sync-svg {
+        width: 100%;
+        height: auto;
+        overflow: visible;
+      }
+      .dash-flow {
+        stroke-dasharray: 8 6;
+        animation: flowDash 1.4s linear infinite;
+      }
+
+      /* Icon helper */
+      .ic {
+        width: 1.15em;
+        height: 1.15em;
+        stroke: currentColor;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        flex-shrink: 0;
+        margin-top: 0.16em;
+      }
+
+      /* Stacked Report Card Graphic */
+      .card-stack {
+        position: relative;
+        width: 100%;
+        max-width: 24rem;
+        aspect-ratio: 1.414 / 1;
+        margin: 0 auto;
+      }
+      .sf9-page {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+        border: 2px solid #002b5e;
+        border-radius: 0.55rem;
+        box-shadow: 0 18px 36px -20px rgba(0, 0, 0, 0.35);
+        padding: 1rem 1.2rem;
+        transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .sf9-page.p3 { transform: rotate(-7deg) translate(-16px, 14px); opacity: 0.55; }
+      .sf9-page.p2 { transform: rotate(4deg) translate(12px, 6px); opacity: 0.8; }
+      .slide.is-active .sf9-page.p3 { transform: rotate(-9deg) translate(-26px, 18px); }
+      .slide.is-active .sf9-page.p2 { transform: rotate(6deg) translate(22px, 8px); }
+      .sf9-head {
+        text-align: center;
+        border-bottom: 2px solid #002b5e;
+        padding-bottom: 0.4rem;
+        margin-bottom: 0.6rem;
+        color: #002b5e;
+        font-weight: 700;
+        font-size: clamp(0.68rem, 1vw, 0.85rem);
+      }
+      .sf9-line {
+        height: 0.48rem;
+        border-radius: 0.25rem;
+        background: #e2e8f0;
+        margin-bottom: 0.45rem;
+      }
+      .sf9-line.navy { background: #002b5e; opacity: 0.2; width: 65%; }
+      .sf9-line.short { width: 42%; }
+
+      /* QR & Desktop Shot */
+      .qr-box {
+        background: #fff;
+        padding: 1rem;
+        border-radius: 1.1rem;
+        border: 4px solid var(--highlighter);
+        display: inline-block;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      }
+      .qr-box img {
+        display: block;
+        width: clamp(11rem, 19vw, 16rem);
+        height: auto;
+        aspect-ratio: 1 / 1;
+        object-fit: contain;
+        border-radius: 0.45rem;
+      }
+
+      .desktop-frame {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 0.9rem;
+        padding: 0.4rem;
+        box-shadow: 0 20px 50px -24px rgba(28, 31, 58, 0.3);
+      }
+      .desktop-frame img {
+        display: block;
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+        border-radius: 0.55rem;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .slide,
+        .slide .anim,
+        .progress-fill,
+        .orb,
+        .dash-flow,
+        .sf9-page {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="deck" id="deck">
+        <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+
+        <!-- Slide 1: Title -->
+        <section class="slide slide-dark is-active">
+          <div class="orb" style="width: 34vw; height: 34vw; background: rgba(27, 88, 69, 0.34); top: -10vw; right: -8vw;"></div>
+          <div class="orb" style="width: 22vw; height: 22vw; background: rgba(201, 204, 255, 0.14); bottom: -8vw; left: 6vw; animation-delay: -3s;"></div>
+          <div class="anim d1" style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1.5rem;">
+            <img src="assets/sinop-logo.png" alt="SINOP Grades Portal" style="width: clamp(2.8rem, 4.6vw, 4rem); height: clamp(2.8rem, 4.6vw, 4rem); background: #fff; padding: 0.35rem; border-radius: 0.9rem; object-fit: contain;" />
+            <span class="eyebrow" style="margin: 0;">DepEd Grades 7&ndash;12 &bull; Trimestral System</span>
+          </div>
+          <h1 class="anim d2">SINOP Grades Portal</h1>
+          <p class="lead anim d3" style="font-size: clamp(1.05rem, 2vw, 1.65rem); color: #e2e8f0; max-width: 42rem;">
+            Finish <strong style="color: var(--highlighter);">Grades, SF2 &amp; SF9</strong> in minutes &mdash; not weekends.
+          </p>
+          <p class="anim d4" style="margin-top: 2.2rem; font-size: clamp(0.76rem, 1.1vw, 0.95rem); color: rgba(255, 255, 255, 0.65);">
+            One private school link &bull; Built by Teacher MJ
+          </p>
+          <span class="slide-num">1 / 12</span>
+        </section>
+
+        <!-- Slide 2: The Problem -->
+        <section class="slide slide-soft">
+          <div class="brand-mark"><img src="assets/sinop-logo.png" alt="" />SINOP Grades Portal</div>
+          <span class="eyebrow anim d1">The Reality Every Term</span>
+          <h2 class="anim d2">Why Grading Week Feels Exhausting</h2>
+          <div class="grid-2">
+            <div class="card card-ruby anim d2">
+              <h3 style="color: var(--ruby);">Chasing Files in Messenger</h3>
+              <p style="margin: 0; font-size: clamp(0.78rem, 1.15vw, 0.96rem); color: var(--muted);">8 to 10 separate Excel files arriving late, renamed differently, or missing learners.</p>
+            </div>
+            <div class="card card-ruby anim d3">
+              <h3 style="color: var(--ruby);">Re-Typing Into Consolidated Sheets</h3>
+              <p style="margin: 0; font-size: clamp(0.78rem, 1.15vw, 0.96rem); color: var(--muted);">One paste error throws off averages, honors, and failing counts.</p>
+            </div>
+            <div class="card card-ruby anim d4">
+              <h3 style="color: var(--ruby);">Out-of-Sync DO / TO Records</h3>
+              <p style="margin: 0; font-size: clamp(0.78rem, 1.15vw, 0.96rem); color: var(--muted);">Updating the same dropped-out learner separately in SF1, SF2, SF9, and every subject sheet.</p>
+            </div>
+            <div class="card card-ruby anim d5">
+              <h3 style="color: var(--ruby);">Printing 50 Cards One by One</h3>
+              <p style="margin: 0; font-size: clamp(0.78rem, 1.15vw, 0.96rem); color: var(--muted);">Fighting margins, attendance months, and page breaks until midnight.</p>
+            </div>
+          </div>
+          <span class="slide-num">2 / 12</span>
+        </section>
+
+        <!-- Slide 3: The Solution Hub -->
+        <section class="slide">
+          <div class="brand-mark"><img src="assets/sinop-logo.png" alt="" />SINOP Grades Portal</div>
+          <div class="split">
+            <div>
+              <span class="eyebrow anim d1">The Solution</span>
+              <h2 class="anim d2">One Private Link. Everything Connected.</h2>
+              <p class="lead anim d3">
+                Subject teachers encode directly online. Advisers get automatic Consolidated Grades, linked SF2 attendance, and one-click A4 landscape SF9 PDFs.
+              </p>
+            </div>
+            <div class="anim d4">
+              <svg class="sync-svg" viewBox="0 0 420 340" aria-label="Connected portal workflow diagram">
+                <path class="dash-flow" d="M110 70 L210 170" stroke="#1b5845" stroke-width="3" fill="none" />
+                <path class="dash-flow" d="M310 70 L210 170" stroke="#1b5845" stroke-width="3" fill="none" />
+                <path class="dash-flow" d="M110 270 L210 170" stroke="#1c1f3a" stroke-width="3" fill="none" />
+                <path class="dash-flow" d="M310 270 L210 170" stroke="#1c1f3a" stroke-width="3" fill="none" />
+
+                <rect x="24" y="34" width="160" height="58" rx="14" fill="#eef0ff" stroke="#1c1f3a" stroke-width="2" />
+                <text x="104" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1f3a">Subject Teachers</text>
+
+                <rect x="236" y="34" width="160" height="58" rx="14" fill="#e7f4ef" stroke="#1b5845" stroke-width="2" />
+                <text x="316" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#1b5845">SF1 Records</text>
+
+                <rect x="24" y="246" width="160" height="58" rx="14" fill="#e7f4ef" stroke="#1b5845" stroke-width="2" />
+                <text x="104" y="280" text-anchor="middle" font-size="14" font-weight="700" fill="#1b5845">SF2 Attendance</text>
+
+                <rect x="236" y="246" width="160" height="58" rx="14" fill="#fff7db" stroke="#1c1f3a" stroke-width="2" />
+                <text x="316" y="280" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1f3a">Batch SF9 PDFs</text>
+
+                <circle cx="210" cy="170" r="60" fill="#1c1f3a" style="animation: pulseSoft 3.5s ease-in-out infinite; transform-origin: 210px 170px;" />
+                <text x="210" y="166" text-anchor="middle" font-size="14" font-weight="700" fill="#ffe45c">Consolidated</text>
+                <text x="210" y="185" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">Live Grades</text>
+              </svg>
+            </div>
+          </div>
+          <span class="slide-num">3 / 12</span>
+        </section>
+
+        <!-- Slide 4: Privacy & Isolation -->
+        <section class="slide slide-dark">
+          <div class="brand-mark"><img src="assets/sinop-logo.png" alt="" />SINOP Grades Portal</div>
+          <span class="eyebrow anim d1">RA 10173 &amp; School Isolation</span>
+          <h2 class="anim d2">Every School Gets Its Own Private Spreadsheet</h2>
+          <p class="lead anim d3">No shared database. No cross-school directory. Strict role isolation between Teachers, Advisers, and Admins.</p>
+          <div class="grid-3">
+            <div class="card anim d2" style="background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); color: #fff;">
+              <h3 style="color: var(--highlighter);">Private Branded Link</h3>
+              <p style="margin: 0; font-size: clamp(0.76rem, 1.08vw, 0.92rem); color: rgba(255,255,255,0.8);">Teachers land straight on your school's logo and Sign In screen. Never see other schools.</p>
+            </div>
+            <div class="card anim d3" style="background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); color: #fff;">
+              <h3 style="color: var(--highlighter);">Role Separation</h3>
+              <p style="margin: 0; font-size: clamp(0.76rem, 1.08vw, 0.92rem); color: rgba(255,255,255,0.8);">Teachers edit only their assigned loads. Advisers view only their own advisory section.</p>
+            </div>
+            <div class="card anim d4" style="background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); color: #fff;">
+              <h3 style="color: var(--highlighter);">Built-In Hardening</h3>
+              <p style="margin: 0; font-size: clamp(0.76rem, 1.08vw, 0.92rem); color: rgba(255,255,255,0.8);">Salted SHA-256 passwords, brute-force lockout, formula sanitization, and Audit Log.</p>
+            </div>
+          </div>
+          <span class="slide-num">4 / 12</span>
+        </section>
+
+        <!-- Slide 5: Subject Grade Sheets -->
+        <section class="slide slide-soft">
+          <div class="brand-mark"><img src="assets/sinop-logo.png" alt="" />SINOP Grades Portal</div>
+          <div class="split">
+            <div>
+              <span class="eyebrow anim d1">Subject Teachers</span>
+              <h2 class="anim d2">Paste From Excel in 10 Seconds</h2>
+              <ul class="bullet-list anim d3">
+                <li><svg class="ic" viewBox="0 0 24 24" style="color: var(--chalk);"><path d="M20 6 9 17l-5-5"/></svg>Copy-paste full grade columns straight from Excel</li>
+                <li><svg class="ic" viewBox="0 0 24 24" style="color: var(--chalk);"><path d="M20 6 9 17l-5-5"/></svg>Arrow-key navigation &amp; downloadable .xlsx templates</li>
+                <li><svg class="ic" viewBox="0 0 24 24" style="color: var(--chalk);"><path d="M20 6 9 17l-5-5"/></svg>Clean term-filtered dropdown + clear active Term pills</li>
+                <li><svg class="ic" viewBox="0 0 24 24" style="color: var(--chalk);"><path d="M20 6 9 17l-5-5"/></svg>Previous term grade &amp; delta (&Delta;) shown automatically</li>
+              </ul>
+            </div>
+            <div class="mock-sheet anim d4">
+              <div class="mock-bar">
+                <span>Grade 7 &ndash; Acacia &bull; Filipino</span>
+                <span style="color: var(--highlighter);">50 Learners</span>
+              </div>
+              <div class="term-pills">
+                <span class="pill pill-t1">TERM 1</span>
+                <span class="pill pill-t2">TERM 2</span>
+                <span class="pill pill-t3">TERM 3</span>
+                <span class="pill pill-fin">FINAL</span>
+              </div>
+              <table class="mock-table tabular-nums">
+                <thead>
+                  <tr><th>Learner</th><th class="r">T1</th><th class="r">T2</th><th>Remarks</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Aguilar, Andres S.</td><td class="r">88</td><td class="r">90</td><td style="color: var(--chalk); font-weight: 600;">Advancing</td></tr>
+                  <tr class="is-do"><td>Bautista, Carlo R.<span class="pill-do" style="margin-left: 4px; padding: 1px 5px; border-radius: 4px; font-size: 0.7em;">DO</span></td><td class="r">&mdash;</td><td class="r">&mdash;</td><td style="color: var(--ruby);">Dropped Out</td></tr>
+                  <tr><td>Dela Cruz, Maria L.</td><td class="r">86</td><td class="r">88</td><td style="color: #0369a1; font-weight: 600;">Benchmarking</td></tr>
+                  <tr><td>Mendoza, Sofia T.</td><td class="r">79</td><td class="r">82</td><td style="color: #0369a1; font-weight: 600;">Benchmarking</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <span class="slide-num">5 / 12</span>
+        </section>
+
+        <!-- Slide 6: 2-Way SF1-SF2-SF9 Sync -->
+        <section class="slide">
+          <div class="brand-mark"><img src="assets/sinop-logo.png" alt="" />SINOP Grades Portal</div>
+          <span class="eyebrow anim d1">Adviser Command Center</span>
+          <h2 class="anim d2">Update Once. Synced Everywhere.</h2>
+          <p class="lead anim d3">Import your LIS SF1 Excel file with duplicate detection and automatic Male &rarr; Female sorting.</p>
+          <div class="grid-3">
+            <div class="card card-chalk anim d2">
+              <h3>SF1 Records</h3>
+              <p style="margin: 0; font-size: clamp(0.76rem, 1.08vw, 0.92rem); color: var(--muted);">Mark a learner Dropped Out (DO), Transferred Out (TO), or In (TI) with exact reason.</p>
+            </div>
+            <div class="card card-chalk anim d3">
+              <h3>SF2 Attendance</h3>
+              <p style="margin: 0; font-size: clamp(0.76rem, 1.08vw, 0.92rem); color: var(--muted);">Auto-drafts on every click, Ctrl+S shortcut, and zero-absence safeguard before saving.</p>
+            </div>
+            <div class="card card-chalk anim d4">
+              <h3>Consolidated Grades</h3>
+              <p style="margin: 0; font-size: clamp(0.76rem, 1.08vw, 0.92rem); color: var(--muted);">See pending subjects, failing marks, and synced DO/TO status at a glance.</p>
+            </div>
+          </div>
+          <span class="slide-num">6 / 12</span>
+        </section>
+
+        <!-- Slide 7: Batch SF9 PDFs -->
+        <section class="slide slide-chalk">
+          <div class="brand-mark"><img src="assets/sinop-logo.png" alt="" />SINOP Grades Portal</div>
+          <div class="split">
+            <div>
+              <span class="eyebrow anim d1">One-Click Exports</span>
+              <h2 class="anim d2">All 50 Report Cards in One A4 Landscape PDF</h2>
+              <p class="lead anim d3">
+                Choose the Current Student or All Students, select which SF2 months to include, and download crisp print-ready DepEd SF9 PDFs with auto-calculated age.
+              </p>
+            </div>
+            <div class="anim d4">
+              <div class="card-stack">
+                <div class="sf9-page p3"></div>
+                <div class="sf9-page p2"></div>
+                <div class="sf9-page">
+                  <div class="sf9-head">SCHOOL FORM 9 (SF9) &bull; A4 LANDSCAPE</div>
+                  <div class="sf9-line navy"></div>
+                  <div class="sf9-line"></div>
+                  <div class="sf9-line"></div>
+                  <div class="sf9-line short"></div>
+                  <div style="margin-top: 1rem; display: flex; justify-content: space-between; font-size: 0.72rem; color: #002b5e; font-weight: 700;">
+                    <span>Dynamic SF2 Months</span>
+                    <span>Auto Age</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <span class="slide-num">7 / 12</span>
+        </section>
+
+        <!-- Slide 8: Zero Friction Onboarding -->
+        <section class="slide slide-soft">
+          <div class="brand-mark"><img src="assets/sinop-logo.png" alt="" />SINOP Grades Portal</div>
+          <span class="eyebrow anim d1">Built for Real Schools</span>
+          <h2 class="anim d2">Works With or Without an ICT Coordinator</h2>
+          <div class="split-even" style="margin-top: 1.8rem;">
+            <div class="card anim d2">
+              <h3>Adviser Self-Service Approval</h3>
+              <p style="margin: 0; font-size: clamp(0.78rem, 1.1vw, 0.94rem); color: var(--muted);">
+                Class Advisers can approve invited <strong>subject teachers</strong> directly inside <em>Subject Teachers</em> &mdash; no waiting for an Admin.
+              </p>
+              <p style="margin: 0.7rem 0 0; font-size: clamp(0.74rem, 1vw, 0.86rem); color: var(--chalk); font-weight: 600;">
+                Hard boundary: Advisers can never approve Admin or other Adviser accounts.
+              </p>
+            </div>
+            <div class="card anim d3">
+              <h3>1-Click &ldquo;Assign to Me&rdquo;</h3>
+              <p style="margin: 0; font-size: clamp(0.78rem, 1.1vw, 0.94rem); color: var(--muted);">
+                If a colleague prefers not to sign in, the Adviser clicks <strong>Assign to me</strong> and encodes from their signed copy &mdash; <strong>zero fake accounts</strong>.
+              </p>
+              <p style="margin: 0.7rem 0 0; font-size: clamp(0.74rem, 1vw, 0.86rem); color: var(--graphite); font-weight: 600;">
+                Shared subject teachers still use <strong>1 login</strong> across all sections on the same school link.
+              </p>
+            </div>
+          </div>
+          <span class="slide-num">8 / 12</span>
+        </section>
+
+        <!-- Slide 9: 3-Step Workflow -->
+        <section class="slide">
+          <div class="brand-mark"><img src="assets/sinop-logo.png" alt="" />SINOP Grades Portal</div>
+          <span class="eyebrow anim d1">How It Works</span>
+          <h2 class="anim d2">Up and Running in 3 Simple Steps</h2>
+          <div class="grid-3">
+            <div class="card anim d2">
+              <div class="step-circle tabular-nums">1</div>
+              <h3>Import SF1 &amp; Assign</h3>
+              <p style="margin: 0; font-size: clamp(0.76rem, 1.08vw, 0.92rem); color: var(--muted);">Upload your LIS Excel file once. Learners auto-sort Male &rarr; Female with duplicate checks.</p>
+            </div>
+            <div class="card anim d3">
+              <div class="step-circle tabular-nums">2</div>
+              <h3>Encode &amp; Track</h3>
+              <p style="margin: 0; font-size: clamp(0.76rem, 1.08vw, 0.92rem); color: var(--muted);">Teachers submit per term (Term 1 &rarr; 2 &rarr; 3 cascading). Advisers mark SF2 monthly with auto-drafts.</p>
+            </div>
+            <div class="card anim d4">
+              <div class="step-circle tabular-nums">3</div>
+              <h3>Export PDFs</h3>
+              <p style="margin: 0; font-size: clamp(0.76rem, 1.08vw, 0.92rem); color: var(--muted);">Review Consolidated Grades, pick SF2 months, and download print-ready A4 SF9 PDFs.</p>
+            </div>
+          </div>
+          <span class="slide-num">9 / 12</span>
+        </section>
+
+        <!-- Slide 10: Founding Launch Offer -->
+        <section class="slide slide-soft">
+          <div class="brand-mark"><img src="assets/sinop-logo.png" alt="" />SINOP Grades Portal</div>
+          <span class="eyebrow anim d1" style="background: var(--highlighter); color: var(--graphite);">30-Day Founding Offer &bull; Dec 26, 2026 &ndash; Jan 25, 2027</span>
+          <h2 class="anim d2">Teacher-Friendly Founding Rates</h2>
+          <div class="grid-3">
+            <div class="card anim d2">
+              <h3>Adviser Solo</h3>
+              <div class="strike tabular-nums">&#8369;799 regular</div>
+              <div class="price tabular-nums">&#8369;299</div>
+              <div class="price-note">1 section &bull; Subject teachers FREE</div>
+            </div>
+            <div class="card card-featured anim d3">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.4rem;">
+                <h3 style="margin: 0;">Team (5 Sections)</h3>
+                <span style="background: var(--highlighter); color: var(--graphite); padding: 0.14rem 0.5rem; border-radius: 999px; font-size: 0.65rem; font-weight: 800;">Best Value</span>
+              </div>
+              <div class="strike tabular-nums">&#8369;2,499 regular</div>
+              <div class="price tabular-nums">&#8369;999</div>
+              <div class="price-note">Up to 5 sections &bull; Great for ambagan</div>
+            </div>
+            <div class="card anim d4">
+              <h3>Whole School</h3>
+              <div class="strike tabular-nums">&#8369;6,000 regular</div>
+              <div class="price tabular-nums">&#8369;2,999</div>
+              <div class="price-note">Unlimited sections &amp; custom branding</div>
+            </div>
+          </div>
+          <div class="card anim d5" style="margin-top: 1.25rem; background: var(--periwinkle-soft); border-color: #c7d2fe; padding: 0.9rem 1.35rem; font-size: clamp(0.76rem, 1.08vw, 0.92rem);">
+            <strong>Founding Launch Bonus:</strong> Covers the rest of <strong>SY 2026&ndash;2027 + ALL of SY 2027&ndash;2028</strong> (valid through <strong>May 31, 2028</strong>). Continuous renewals keep your Founding rate locked automatically. 7-day grace period &rarr; safe read-only export.
+          </div>
+          <span class="slide-num">10 / 12</span>
+        </section>
+
+        <!-- Slide 11: Companion App SINOP Desktop -->
+        <section class="slide">
+          <div class="brand-mark"><img src="assets/sinop-logo.png" alt="" />SINOP Grades Portal</div>
+          <div class="split">
+            <div>
+              <span class="eyebrow anim d1">Offline Windows App &bull; Separate License</span>
+              <h2 class="anim d2">Meet SINOP Desktop</h2>
+              <ul class="bullet-list anim d3">
+                <li><svg class="ic" viewBox="0 0 24 24" style="color: var(--chalk);"><path d="M20 6 9 17l-5-5"/></svg><span><strong>SINOP Scan:</strong> Fast QR code attendance tracking</span></li>
+                <li><svg class="ic" viewBox="0 0 24 24" style="color: var(--chalk);"><path d="M20 6 9 17l-5-5"/></svg><span><strong>e-Class Record (ECR):</strong> Offline grading workspace</span></li>
+                <li><svg class="ic" viewBox="0 0 24 24" style="color: var(--chalk);"><path d="M20 6 9 17l-5-5"/></svg><span><strong>60+ Teacher Tools &amp; Generators</strong> (Windows 64-bit)</span></li>
+              </ul>
+              <p class="anim d4 tabular-nums" style="margin-top: 1.15rem; font-size: clamp(0.78rem, 1.1vw, 0.94rem); color: var(--muted);">
+                <strong>7-Day Free Trial (&#8369;0)</strong> &bull; <strong>&#8369;99 / month</strong> &bull; <strong>&#8369;350 / year</strong>
+              </p>
+            </div>
+            <div class="desktop-frame anim d4">
+              <img src="assets/sinop-desktop.png" alt="SINOP Desktop offline dashboard" />
+            </div>
+          </div>
+          <span class="slide-num">11 / 12</span>
+        </section>
+
+        <!-- Slide 12: Closing / QR CTA -->
+        <section class="slide slide-dark">
+          <div class="orb" style="width: 30vw; height: 30vw; background: rgba(27, 88, 69, 0.38); bottom: -10vw; right: -6vw;"></div>
+          <div class="split">
+            <div>
+              <span class="eyebrow anim d1">Get Started Today</span>
+              <h2 class="anim d2">Lock In Your Founding Rate</h2>
+              <p class="lead anim d3">
+                Scan the Maya / InstaPay QR with <strong>Maya, GCash, or any InstaPay bank</strong>, then submit your reference number and school details online.
+              </p>
+              <p class="anim d4" style="margin-top: 1.5rem; font-size: clamp(0.82rem, 1.2vw, 1.05rem); font-weight: 600; color: var(--highlighter);">
+                tmjclassroomsolutions.github.io/sinop-grades-portal-site
+              </p>
+              <p class="anim d5" style="margin-top: 0.45rem; font-size: clamp(0.74rem, 1vw, 0.88rem); color: rgba(255,255,255,0.65);">
+                Built by Teacher MJ &bull; Independent tool for DepEd educators
+              </p>
+            </div>
+            <div class="anim d4" style="text-align: center;">
+              <div class="qr-box">
+                <img src="assets/maya_qr.jpg" alt="Maya InstaPay QR code" />
+              </div>
+              <p style="margin: 0.85rem 0 0; font-size: clamp(0.74rem, 1vw, 0.86rem); color: rgba(255,255,255,0.82);">
+                Maya / InstaPay QR
+              </p>
+            </div>
+          </div>
+          <span class="slide-num">12 / 12</span>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const slides = Array.from(document.querySelectorAll('.slide'))
+        const progress = document.getElementById('progress')
+        let current = 0
+
+        function render(nextIndex) {
+          const clamped = Math.max(0, Math.min(slides.length - 1, nextIndex))
+          if (clamped === current && slides[current].classList.contains('is-active')) {
+            updateProgress()
+            return
+          }
+          slides.forEach((s, i) => {
+            s.classList.remove('is-active', 'is-prev')
+            if (i < clamped) s.classList.add('is-prev')
+            if (i === clamped) s.classList.add('is-active')
+          })
+          current = clamped
+          updateProgress()
+        }
+
+        function updateProgress() {
+          if (!progress) return
+          const pct = slides.length > 1 ? (current / (slides.length - 1)) * 100 : 100
+          progress.style.width = `${pct}%`
+        }
+
+        function next() { render(current + 1) }
+        function prev() { render(current - 1) }
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter') {
+            e.preventDefault()
+            next()
+          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'Backspace') {
+            e.preventDefault()
+            prev()
+          } else if (e.key === 'Home') {
+            e.preventDefault()
+            render(0)
+          } else if (e.key === 'End') {
+            e.preventDefault()
+            render(slides.length - 1)
+          }
+        })
+
+        // Invisible click-left / click-right zones (like PowerPoint, zero UI buttons)
+        document.getElementById('deck').addEventListener('click', (e) => {
+          const rect = e.currentTarget.getBoundingClientRect()
+          const relX = (e.clientX - rect.left) / rect.width
+          if (relX < 0.28) prev()
+          else next()
+        })
+
+        // Touch swipe support for tablets/phones
+        let touchStartX = 0
+        window.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].clientX }, { passive: true })
+        window.addEventListener('touchend', (e) => {
+          const dx = e.changedTouches[0].clientX - touchStartX
+          if (Math.abs(dx) > 45) dx < 0 ? next() : prev()
+        }, { passive: true })
+
+        updateProgress()
+      })()
+    </script>
+  </body>
+</html>
