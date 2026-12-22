@@ -822,14 +822,15 @@
         border-radius: 0.85rem;
         border: 1px solid var(--border);
         overflow: hidden;
-        background: var(--surface);
+        background: var(--canvas);
+        padding: 0.35rem;
       }
 
       .desktop-shot img {
         inline-size: 100%;
         block-size: auto;
-        aspect-ratio: 16 / 10;
-        object-fit: cover;
+        object-fit: contain;
+        border-radius: 0.55rem;
       }
 
       /* Payment */
@@ -1530,8 +1531,8 @@
                 </li>
               </ul>
               <p class="desktop-price-note tabular-nums">
-                Separate license from the online Grades Portal: <strong>&#8369;0 Free</strong> &bull;
-                <strong>&#8369;99 / Term</strong> &bull; <strong>&#8369;350 / Year</strong> &bull; Windows only for now.
+                Separate license from the online Grades Portal: <strong>7-Day Free Trial (&#8369;0)</strong> &bull;
+                <strong>&#8369;99 / month</strong> &bull; <strong>&#8369;350 / year</strong> &bull; Windows only for now.
               </p>
               <a
                 class="btn btn-secondary"
@@ -1547,8 +1548,6 @@
                 src="assets/sinop-desktop.png"
                 alt="SINOP Desktop offline dashboard screenshot"
                 loading="lazy"
-                width="960"
-                height="600"
               />
             </div>
           </div>
