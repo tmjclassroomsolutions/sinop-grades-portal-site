@@ -733,6 +733,46 @@
         margin-block-start: 0.22rem;
       }
 
+      .countdown-bar {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.65rem 1rem;
+        margin-block-end: 1.5rem;
+        padding: 0.7rem 1rem;
+        border-radius: 0.85rem;
+        background: var(--graphite);
+        color: #fff;
+        font-size: 0.8rem;
+      }
+
+      .countdown-label {
+        font-weight: 600;
+        color: var(--highlighter);
+      }
+
+      .countdown-timer {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .cd-unit {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.18rem;
+        background: rgba(255, 255, 255, 0.12);
+        padding: 0.2rem 0.48rem;
+        border-radius: 0.4rem;
+        font-size: 0.76rem;
+      }
+
+      .cd-unit strong {
+        font-size: 0.88rem;
+        color: #fff;
+      }
+
       .promise-box {
         margin-block-start: 1.35rem;
         padding: 1rem 1.25rem;
@@ -1089,7 +1129,7 @@
       <section class="hero" id="top">
         <div class="container hero-grid">
           <div>
-            <span class="eyebrow">SY 2026–2027 Founding Rate &bull; Starts at &#8369;299/SY</span>
+            <span class="eyebrow" id="hero-eyebrow">SY 2026–2027 Founding Rate &bull; Starts at &#8369;299/SY</span>
             <h1>Finish Grades, SF2 &amp; SF9 in Minutes — Not Weekends.</h1>
             <p class="lead">
               Stop chasing Excel files in group chats. Give your advisory or school one private link where subject
@@ -1367,11 +1407,21 @@
       <section id="pricing">
         <div class="container">
           <div class="section-head">
-            <h2>Founding School Year Pricing (SY 2026&ndash;2027)</h2>
-            <p>
+            <h2 id="pricing-heading">Founding School Year Pricing (SY 2026&ndash;2027)</h2>
+            <p id="pricing-sub">
               Priced with public school teachers in mind. One simple payment per school year—no monthly charges during
               months without grade submissions.
             </p>
+          </div>
+
+          <div class="countdown-bar" id="founding-countdown" role="status" aria-live="polite">
+            <span class="countdown-label" id="cd-label">Founding Offer Window (Dec 26, 2026 &ndash; Jan 25, 2027 PST)</span>
+            <span class="countdown-timer">
+              <span class="cd-unit"><strong id="cd-days">00</strong>d</span>
+              <span class="cd-unit"><strong id="cd-hours">00</strong>h</span>
+              <span class="cd-unit"><strong id="cd-mins">00</strong>m</span>
+              <span class="cd-unit"><strong id="cd-secs">00</strong>s</span>
+            </span>
           </div>
 
           <div class="pricing-grid">
@@ -1379,12 +1429,12 @@
               <div class="plan-top">
                 <h3 class="plan-name">Adviser Solo</h3>
               </div>
-              <span class="plan-strike tabular-nums">&#8369;799 regular</span>
+              <span class="plan-strike tabular-nums" data-founding-only>&#8369;799 regular</span>
               <div class="plan-price tabular-nums">
-                <strong>&#8369;299</strong>
+                <strong id="price-solo">&#8369;299</strong>
                 <span>/ school year</span>
               </div>
-              <span class="plan-sub tabular-nums">~&#8369;100 per term</span>
+              <span class="plan-sub tabular-nums" id="sub-solo">~&#8369;100 per term</span>
               <p class="plan-desc">1 advisory section. Invite all your subject teachers free.</p>
               <ul class="plan-list">
                 <li>
@@ -1406,6 +1456,7 @@
               </ul>
               <a
                 class="btn btn-dark"
+                id="cta-solo"
                 href="https://script.google.com/macros/s/AKfycbxjl4V0IqX5_ouPvTzK4sEm1vxXdxfdsYX8KWiSa2b6fzfOtP3cQ6pSmwxUycQiWyyX/exec?mode=request"
               >
                 Get Adviser Solo &mdash; &#8369;299
@@ -1415,14 +1466,14 @@
             <article class="plan-card featured">
               <div class="plan-top">
                 <h3 class="plan-name">Team (5 Sections)</h3>
-                <span class="plan-tag">Best for Ambagan</span>
+                <span class="plan-tag" data-founding-only>Best for Ambagan</span>
               </div>
-              <span class="plan-strike tabular-nums">&#8369;2,499 regular</span>
+              <span class="plan-strike tabular-nums" data-founding-only>&#8369;2,499 regular</span>
               <div class="plan-price tabular-nums">
-                <strong>&#8369;999</strong>
+                <strong id="price-team">&#8369;999</strong>
                 <span>/ school year</span>
               </div>
-              <span class="plan-sub tabular-nums">~&#8369;200 per section for the whole year</span>
+              <span class="plan-sub tabular-nums" id="sub-team">~&#8369;200 per section for the whole year</span>
               <p class="plan-desc">Built for a grade-level team sharing one private link.</p>
               <ul class="plan-list">
                 <li>
@@ -1444,6 +1495,7 @@
               </ul>
               <a
                 class="btn btn-primary"
+                id="cta-team"
                 href="https://script.google.com/macros/s/AKfycbxjl4V0IqX5_ouPvTzK4sEm1vxXdxfdsYX8KWiSa2b6fzfOtP3cQ6pSmwxUycQiWyyX/exec?mode=request"
               >
                 Get Team Plan &mdash; &#8369;999
@@ -1454,12 +1506,12 @@
               <div class="plan-top">
                 <h3 class="plan-name">Whole School</h3>
               </div>
-              <span class="plan-strike tabular-nums">&#8369;6,000 regular</span>
+              <span class="plan-strike tabular-nums" data-founding-only>&#8369;6,000 regular</span>
               <div class="plan-price tabular-nums">
-                <strong>&#8369;2,999</strong>
+                <strong id="price-school">&#8369;2,999</strong>
                 <span>/ school year</span>
               </div>
-              <span class="plan-sub tabular-nums">Unlimited sections &amp; custom branding</span>
+              <span class="plan-sub tabular-nums" id="sub-school">Unlimited sections &amp; custom branding</span>
               <p class="plan-desc">Full rollout for JHS/SHS campuses with custom school logo and colors.</p>
               <ul class="plan-list">
                 <li>
@@ -1481,6 +1533,7 @@
               </ul>
               <a
                 class="btn btn-dark"
+                id="cta-school"
                 href="https://script.google.com/macros/s/AKfycbxjl4V0IqX5_ouPvTzK4sEm1vxXdxfdsYX8KWiSa2b6fzfOtP3cQ6pSmwxUycQiWyyX/exec?mode=request"
               >
                 Get Whole School &mdash; &#8369;2,999
@@ -1567,7 +1620,7 @@
                 <span class="step-num tabular-nums">1</span>
                 <div>
                   <h3>Scan the Maya / InstaPay QR</h3>
-                  <p>
+                  <p id="pay-amount-line">
                     Send the exact Founding amount: <strong>&#8369;299</strong> (Solo), <strong>&#8369;999</strong>
                     (Team), or <strong>&#8369;2,999</strong> (Whole School).
                   </p>
@@ -1749,6 +1802,79 @@
         ro.observe(header)
         ro.observe(menu)
         updateNav()
+      })()
+
+      // Automatic 30-day Founding Offer countdown (Sat Dec 26, 2026 -> Mon Jan 25, 2027 00:00 PST)
+      (() => {
+        const START_MS = Date.parse('2026-12-26T00:00:00+08:00')
+        const END_MS = Date.parse('2027-01-25T00:00:00+08:00')
+        const bar = document.getElementById('founding-countdown')
+        const label = document.getElementById('cd-label')
+        const dEl = document.getElementById('cd-days')
+        const hEl = document.getElementById('cd-hours')
+        const mEl = document.getElementById('cd-mins')
+        const sEl = document.getElementById('cd-secs')
+        const pad = (n) => String(Math.max(0, Math.floor(n))).padStart(2, '0')
+        let switchedToStandard = false
+
+        function applyStandardPrices() {
+          if (switchedToStandard) return
+          switchedToStandard = true
+          if (bar) bar.style.display = 'none'
+          document.querySelectorAll('[data-founding-only]').forEach((el) => {
+            el.style.display = 'none'
+          })
+          const eyebrow = document.getElementById('hero-eyebrow')
+          if (eyebrow) eyebrow.textContent = 'SY 2026–2027 Standard Rates • Starts at ₱799/SY'
+          const heading = document.getElementById('pricing-heading')
+          if (heading) heading.textContent = 'Annual School Year Pricing (SY 2026–2027)'
+          const pSolo = document.getElementById('price-solo')
+          const pTeam = document.getElementById('price-team')
+          const pSchool = document.getElementById('price-school')
+          if (pSolo) pSolo.textContent = '₱799'
+          if (pTeam) pTeam.textContent = '₱2,499'
+          if (pSchool) pSchool.textContent = '₱6,000'
+          const sSolo = document.getElementById('sub-solo')
+          const sTeam = document.getElementById('sub-team')
+          if (sSolo) sSolo.textContent = '1 advisory section • subject teachers free'
+          if (sTeam) sTeam.textContent = '~₱500 per section for the whole year'
+          const cSolo = document.getElementById('cta-solo')
+          const cTeam = document.getElementById('cta-team')
+          const cSchool = document.getElementById('cta-school')
+          if (cSolo) cSolo.textContent = 'Get Adviser Solo — ₱799'
+          if (cTeam) cTeam.textContent = 'Get Team Plan — ₱2,499'
+          if (cSchool) cSchool.textContent = 'Get Whole School — ₱6,000'
+          const payLine = document.getElementById('pay-amount-line')
+          if (payLine) {
+            payLine.innerHTML = 'Send the exact amount: <strong>₱799</strong> (Solo), <strong>₱2,499</strong> (Team), or <strong>₱6,000</strong> (Whole School).'
+          }
+        }
+
+        function tick() {
+          const now = Date.now()
+          if (now >= END_MS) {
+            applyStandardPrices()
+            return
+          }
+          const target = now < START_MS ? START_MS : END_MS
+          if (label) {
+            label.textContent = now < START_MS
+              ? 'Founding Offer opens Saturday, Dec 26, 2026 (PST) in:'
+              : 'Founding Rate ends Jan 25, 2027 (PST) — time left:'
+          }
+          const diff = Math.max(0, target - now)
+          const days = Math.floor(diff / 86400000)
+          const hours = Math.floor((diff % 86400000) / 3600000)
+          const mins = Math.floor((diff % 3600000) / 60000)
+          const secs = Math.floor((diff % 60000) / 1000)
+          if (dEl) dEl.textContent = pad(days)
+          if (hEl) hEl.textContent = pad(hours)
+          if (mEl) mEl.textContent = pad(mins)
+          if (sEl) sEl.textContent = pad(secs)
+        }
+
+        tick()
+        setInterval(tick, 1000)
       })()
     </script>
   </body>
