@@ -395,28 +395,28 @@
 
       .sheet-tabs {
         display: flex;
+        flex-wrap: nowrap;
         gap: 0.25rem;
-        padding: 0.5rem 0.85rem 0;
+        padding: 0.45rem 0.75rem 0;
         background: var(--surface);
         border-block-end: 1px solid var(--border);
-        font-size: 0.7rem;
+        font-size: 0.69rem;
         font-weight: 600;
         color: var(--muted);
-        overflow-x: auto;
       }
 
       .sheet-tabs span {
-        padding: 0.38rem 0.65rem;
-        border-radius: 0.45rem 0.45rem 0 0;
+        padding: 0.4rem 0.58rem;
+        border-block-end: 2px solid transparent;
         white-space: nowrap;
       }
 
       .sheet-tabs .active {
         background: var(--canvas);
         color: var(--chalk);
-        border: 1px solid var(--border);
-        border-block-end-color: var(--canvas);
-        margin-block-end: -1px;
+        border-start-start-radius: 0.4rem;
+        border-start-end-radius: 0.4rem;
+        border-block-end-color: var(--chalk);
       }
 
       .sheet-table {
@@ -1535,16 +1535,16 @@
               </p>
               <a
                 class="btn btn-secondary"
-                href="https://github.com/tmjclassroomsolutions/sinop-releases/releases/download/v1.5.2/SINOP-Setup-1.5.2.exe"
+                href="https://tmjclassroomsolutions.github.io/sinop-website/"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Download SINOP Desktop (.exe)
+                Visit SINOP Desktop Website &rarr;
               </a>
             </div>
             <div class="desktop-shot">
               <img
-                src="https://raw.githubusercontent.com/tmjclassroomsolutions/sinop-releases/main/screenshots/01Dashboard.png"
+                src="assets/sinop-desktop.png"
                 alt="SINOP Desktop offline dashboard screenshot"
                 loading="lazy"
                 width="960"
