@@ -1,0 +1,1345 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SINOP Grades Portal — Isolated DepEd Grading &amp; School Forms</title>
+    <meta
+      name="description"
+      content="Private, school-isolated DepEd grading portal with SF1, SF2, SF9 A4 Landscape PDFs, Subject Grade Sheets, and Consolidated Grades. Built by Teacher MJ."
+    />
+    <link rel="icon" type="image/png" href="assets/sinop-logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --graphite: #1c1f3a;
+        --canvas: #ffffff;
+        --surface: #f8fafc;
+        --chalk: #1b5845;
+        --chalk-hover: #144435;
+        --highlighter: #ffe45c;
+        --ruby: #b1223f;
+        --periwinkle: #c9ccff;
+        --periwinkle-soft: #eef0ff;
+        --border: #e5e7eb;
+        --muted: #5a5e73;
+        --radius: 1rem;
+        --max-w: 72rem;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+        color: var(--graphite);
+        background-color: var(--canvas);
+      }
+
+      body {
+        margin: 0;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      :focus-visible {
+        outline: 2.5px solid var(--chalk);
+        outline-offset: 2px;
+      }
+
+      .container {
+        width: 100%;
+        max-width: var(--max-w);
+        margin-inline: auto;
+        padding-inline: clamp(1rem, 3vw, 2rem);
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Skip link */
+      .skip-link {
+        position: absolute;
+        inset-block-start: -100%;
+        inset-inline-start: 1rem;
+        background: var(--graphite);
+        color: #fff;
+        padding: 0.6rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        z-index: 100;
+        text-decoration: none;
+      }
+      .skip-link:focus {
+        inset-block-start: 0.75rem;
+      }
+
+      /* Responsive Header & Popover Navbar */
+      .site-header {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 50;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(8px);
+        border-block-end: 1px solid var(--border);
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-block-size: 4.25rem;
+        padding-block: 0.5rem;
+      }
+
+      .header-inner > * {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+
+      .site-logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--graphite);
+      }
+
+      .site-logo img {
+        inline-size: 2.125rem;
+        block-size: 2.125rem;
+        object-fit: contain;
+        border-radius: 0.5rem;
+      }
+
+      .menu-button {
+        anchor-name: --menu-button;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.5rem 0.85rem;
+        border-radius: 0.6rem;
+        border: 1px solid var(--border);
+        background: var(--canvas);
+        color: var(--graphite);
+        font: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .site-menu {
+        position: fixed;
+        inset: auto;
+        inset-block-start: 4.75rem;
+        inset-block-start: anchor(--menu-button bottom);
+        inset-inline-end: 1rem;
+        inline-size: min(82dvw, 18rem);
+        max-inline-size: calc(100dvw - 2rem);
+        block-size: fit-content;
+        max-block-size: calc(100dvh - 6rem);
+        margin: 0.5rem 0 0;
+        padding: 0.75rem;
+        list-style: none;
+        background: var(--canvas);
+        border: 1px solid var(--border);
+        border-radius: 0.85rem;
+        box-shadow: 0 18px 40px -12px rgba(28, 31, 58, 0.18);
+        overflow: auto;
+      }
+
+      @supports not selector(:popover-open) {
+        .site-menu[popover]:not(.\:popover-open) {
+          display: none;
+        }
+      }
+
+      .site-menu a {
+        display: block;
+        padding: 0.55rem 0.75rem;
+        border-radius: 0.55rem;
+        text-decoration: none;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--muted);
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+
+      .site-menu a:hover {
+        background: var(--surface);
+        color: var(--graphite);
+      }
+
+      .site-menu .nav-cta {
+        margin-block-start: 0.35rem;
+        background: var(--chalk);
+        color: #fff;
+        font-weight: 600;
+        text-align: center;
+      }
+
+      .site-menu .nav-cta:hover {
+        background: var(--chalk-hover);
+        color: #fff;
+      }
+
+      .site-header.is-wide .menu-button {
+        display: none;
+      }
+
+      .site-header.is-wide .site-menu {
+        position: static;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        inline-size: auto;
+        max-inline-size: none;
+        block-size: auto;
+        max-block-size: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        overflow: visible;
+      }
+
+      .site-header.is-wide .site-menu::backdrop {
+        display: none;
+      }
+
+      .site-header.is-wide .site-menu .nav-cta {
+        margin-block-start: 0;
+        margin-inline-start: 0.5rem;
+        padding-inline: 1rem;
+      }
+
+      .site-header.is-measuring * {
+        transition: none !important;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.78rem 1.35rem;
+        border-radius: 0.75rem;
+        font: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+      }
+
+      .btn-primary {
+        background: var(--chalk);
+        color: #fff;
+      }
+
+      .btn-primary:hover {
+        background: var(--chalk-hover);
+      }
+
+      .btn-secondary {
+        background: var(--canvas);
+        color: var(--graphite);
+        border-color: var(--border);
+      }
+
+      .btn-secondary:hover {
+        background: var(--surface);
+        border-color: #cbd5e1;
+      }
+
+      .btn-dark {
+        background: var(--graphite);
+        color: #fff;
+      }
+
+      .btn-dark:hover {
+        background: #272b4e;
+      }
+
+      /* Hero */
+      .hero {
+        padding-block: clamp(2.5rem, 6vw, 4.75rem) clamp(2.5rem, 5vw, 4rem);
+        background:
+          radial-gradient(circle at 85% 15%, var(--periwinkle-soft), transparent 46%),
+          var(--canvas);
+        border-block-end: 1px solid var(--border);
+      }
+
+      .hero-grid {
+        display: grid;
+        gap: clamp(2rem, 4vw, 3.5rem);
+        align-items: center;
+      }
+
+      @media (min-width: 56rem) {
+        .hero-grid {
+          grid-template-columns: 1.15fr 0.85fr;
+        }
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.3rem 0.75rem;
+        border-radius: 999px;
+        background: var(--periwinkle);
+        color: var(--graphite);
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-block-end: 1.1rem;
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(1.85rem, 1.15rem + 2.6vw, 3.1rem);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        color: var(--graphite);
+      }
+
+      .hero p.lead {
+        margin: 1rem 0 0;
+        font-size: clamp(0.95rem, 0.9rem + 0.25vw, 1.075rem);
+        color: var(--muted);
+        max-inline-size: 38rem;
+      }
+
+      .hero-actions {
+        margin-block-start: 1.75rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+
+      .hero-meta {
+        margin-block-start: 1.25rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .hero-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      /* Preview Card in Hero */
+      .preview-card {
+        background: var(--canvas);
+        border: 1px solid var(--border);
+        border-radius: 1.15rem;
+        box-shadow: 0 20px 50px -24px rgba(28, 31, 58, 0.22);
+        overflow: hidden;
+      }
+
+      .preview-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.7rem 1rem;
+        background: var(--graphite);
+        color: #fff;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      .preview-badge {
+        background: var(--highlighter);
+        color: var(--graphite);
+        padding: 0.15rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.68rem;
+        font-weight: 700;
+      }
+
+      .preview-body {
+        padding: 1rem;
+        display: grid;
+        gap: 0.65rem;
+      }
+
+      .preview-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.6rem 0.75rem;
+        border-radius: 0.65rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        font-size: 0.8rem;
+      }
+
+      .preview-row strong {
+        color: var(--graphite);
+        font-weight: 600;
+      }
+
+      .pill-ok {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: var(--chalk);
+        background: #e6f4ef;
+        padding: 0.15rem 0.55rem;
+        border-radius: 999px;
+      }
+
+      .pill-note {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: var(--graphite);
+        background: var(--periwinkle-soft);
+        padding: 0.15rem 0.55rem;
+        border-radius: 999px;
+      }
+
+      /* Sections */
+      section {
+        padding-block: clamp(3rem, 6vw, 4.75rem);
+      }
+
+      .section-alt {
+        background: var(--surface);
+        border-block: 1px solid var(--border);
+      }
+
+      .section-head {
+        max-inline-size: 42rem;
+        margin-block-end: clamp(1.75rem, 4vw, 2.75rem);
+      }
+
+      .section-head h2 {
+        margin: 0;
+        font-size: clamp(1.45rem, 1.15rem + 1.2vw, 2.1rem);
+        letter-spacing: -0.015em;
+        color: var(--graphite);
+      }
+
+      .section-head p {
+        margin: 0.55rem 0 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      /* Features */
+      .features-grid {
+        display: grid;
+        gap: 1.1rem;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+      }
+
+      .feature-card {
+        background: var(--canvas);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.35rem;
+      }
+
+      .feature-icon {
+        inline-size: 2.35rem;
+        block-size: 2.35rem;
+        border-radius: 0.65rem;
+        background: var(--periwinkle-soft);
+        color: var(--graphite);
+        display: grid;
+        place-items: center;
+        margin-block-end: 0.85rem;
+      }
+
+      .feature-card h3 {
+        margin: 0 0 0.4rem;
+        font-size: 0.98rem;
+        color: var(--graphite);
+      }
+
+      .feature-card p {
+        margin: 0;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      /* Pricing */
+      .pricing-grid {
+        display: grid;
+        gap: 1.25rem;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+        align-items: stretch;
+      }
+
+      .plan-card {
+        background: var(--canvas);
+        border: 1px solid var(--border);
+        border-radius: 1.1rem;
+        padding: 1.6rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .plan-card.featured {
+        border: 2px solid var(--chalk);
+        box-shadow: 0 18px 40px -22px rgba(27, 88, 69, 0.28);
+      }
+
+      .plan-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .plan-name {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--graphite);
+      }
+
+      .plan-tag {
+        padding: 0.18rem 0.55rem;
+        border-radius: 999px;
+        background: var(--highlighter);
+        color: var(--graphite);
+        font-size: 0.7rem;
+        font-weight: 700;
+      }
+
+      .plan-price {
+        display: flex;
+        align-items: baseline;
+        gap: 0.35rem;
+      }
+
+      .plan-price strong {
+        font-size: 2rem;
+        line-height: 1.1;
+        color: var(--graphite);
+      }
+
+      .plan-price span {
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+
+      .plan-desc {
+        margin: 0;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .plan-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 0.55rem;
+        font-size: 0.84rem;
+        color: var(--graphite);
+        flex: 1;
+      }
+
+      .plan-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+
+      .plan-list svg {
+        color: var(--chalk);
+        flex-shrink: 0;
+        margin-block-start: 0.2rem;
+      }
+
+      /* Payment Section */
+      .pay-grid {
+        display: grid;
+        gap: clamp(1.5rem, 4vw, 2.5rem);
+        align-items: start;
+      }
+
+      @media (min-width: 52rem) {
+        .pay-grid {
+          grid-template-columns: 1.2fr 0.8fr;
+        }
+      }
+
+      .steps {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 0.9rem;
+      }
+
+      .step {
+        display: flex;
+        gap: 0.9rem;
+        align-items: flex-start;
+        background: var(--canvas);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1rem 1.15rem;
+      }
+
+      .step-num {
+        inline-size: 1.9rem;
+        block-size: 1.9rem;
+        border-radius: 999px;
+        background: var(--graphite);
+        color: #fff;
+        font-size: 0.82rem;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .step h3 {
+        margin: 0 0 0.2rem;
+        font-size: 0.92rem;
+        color: var(--graphite);
+      }
+
+      .step p {
+        margin: 0;
+        font-size: 0.84rem;
+        color: var(--muted);
+      }
+
+      .qr-card {
+        background: var(--canvas);
+        border: 1px solid var(--border);
+        border-block-start: 4px solid var(--chalk);
+        border-radius: 1.1rem;
+        padding: 1.5rem;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.85rem;
+      }
+
+      .qr-card h3 {
+        margin: 0;
+        font-size: 1rem;
+        color: var(--graphite);
+      }
+
+      .qr-card p {
+        margin: 0;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .qr-frame {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 0.85rem;
+        padding: 0.85rem;
+        inline-size: min(100%, 16rem);
+      }
+
+      .qr-frame img {
+        inline-size: 100%;
+        block-size: auto;
+        aspect-ratio: 1 / 1;
+        object-fit: contain;
+        border-radius: 0.45rem;
+      }
+
+      /* FAQ */
+      .faq-list {
+        display: grid;
+        gap: 0.75rem;
+        max-inline-size: 52rem;
+      }
+
+      .faq-item {
+        background: var(--canvas);
+        border: 1px solid var(--border);
+        border-radius: 0.85rem;
+        padding: 1rem 1.25rem;
+      }
+
+      .faq-item summary {
+        font-weight: 600;
+        font-size: 0.92rem;
+        color: var(--graphite);
+        cursor: pointer;
+        list-style-position: outside;
+      }
+
+      .faq-item p {
+        margin: 0.6rem 0 0;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      /* CTA Band */
+      .cta-band {
+        background: var(--graphite);
+        color: #fff;
+        border-radius: 1.25rem;
+        padding: clamp(1.75rem, 4vw, 2.75rem);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.25rem;
+      }
+
+      .cta-band h2 {
+        margin: 0;
+        font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+      }
+
+      .cta-band p {
+        margin: 0.35rem 0 0;
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.82);
+        max-inline-size: 34rem;
+      }
+
+      .btn-highlight {
+        background: var(--highlighter);
+        color: var(--graphite);
+      }
+
+      .btn-highlight:hover {
+        background: #f5d63d;
+      }
+
+      /* Footer */
+      footer {
+        padding-block: 2rem;
+        border-block-start: 1px solid var(--border);
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .footer-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        color: var(--graphite);
+        font-weight: 600;
+      }
+
+      .footer-brand img {
+        inline-size: 1.5rem;
+        block-size: 1.5rem;
+        object-fit: contain;
+      }
+
+      /* Icons */
+      .icon {
+        inline-size: 1.15rem;
+        block-size: 1.15rem;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        flex-shrink: 0;
+      }
+      .icon-sm {
+        inline-size: 1rem;
+        block-size: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <!-- Responsive Single-Tree Header -->
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <a class="site-logo" href="#top">
+          <img src="assets/sinop-logo.png" alt="" width="34" height="34" fetchpriority="high" />
+          <span>SINOP Grades Portal</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <button
+            class="menu-button"
+            type="button"
+            popovertarget="site-menu"
+            popovertargetaction="toggle"
+            aria-controls="site-menu"
+          >
+            <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <span>Menu</span>
+          </button>
+
+          <ul id="site-menu" class="site-menu" popover="auto">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#how-to-pay">How to Pay</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li>
+              <a
+                class="nav-cta"
+                href="https://script.google.com/macros/s/AKfycbxjl4V0IqX5_ouPvTzK4sEm1vxXdxfdsYX8KWiSa2b6fzfOtP3cQ6pSmwxUycQiWyyX/exec?mode=request"
+              >
+                Request Access
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- Hero -->
+      <section class="hero" id="top">
+        <div class="container hero-grid">
+          <div>
+            <span class="eyebrow">Built for DepEd Schools &amp; Class Advisers</span>
+            <h1>One Private Link for Grades, SF1, SF2 &amp; SF9.</h1>
+            <p class="lead">
+              Give your school or advisory section its own isolated Google Sheet workspace. Subject teachers encode
+              grades directly, advisers get automatic Consolidated Grades, SF2 daily attendance, and ready-to-print A4
+              landscape SF9 PDFs.
+            </p>
+            <div class="hero-actions">
+              <a
+                class="btn btn-primary"
+                href="https://script.google.com/macros/s/AKfycbxjl4V0IqX5_ouPvTzK4sEm1vxXdxfdsYX8KWiSa2b6fzfOtP3cQ6pSmwxUycQiWyyX/exec?mode=request"
+              >
+                Request Access
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h14M13 5l7 7-7 7" />
+                </svg>
+              </a>
+              <a class="btn btn-secondary" href="#pricing">View Pricing</a>
+            </div>
+            <div class="hero-meta">
+              <span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--chalk)">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                Separate spreadsheet per school
+              </span>
+              <span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--chalk)">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                Unlimited subject teachers included
+              </span>
+              <span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--chalk)">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                7-day grace period, read-only safe
+              </span>
+            </div>
+          </div>
+
+          <div class="preview-card" aria-label="Included workspace modules">
+            <div class="preview-bar">
+              <span>School Workspace Overview</span>
+              <span class="preview-badge">SY 2026–2027</span>
+            </div>
+            <div class="preview-body">
+              <div class="preview-row">
+                <div>
+                  <strong>SF1 Records &amp; LIS Import</strong><br />
+                  <span style="color: var(--muted); font-size: 0.74rem">Duplicate detection &amp; auto-sort M/F</span>
+                </div>
+                <span class="pill-ok">Synced</span>
+              </div>
+              <div class="preview-row">
+                <div>
+                  <strong>SF2 Daily Attendance</strong><br />
+                  <span style="color: var(--muted); font-size: 0.74rem">Auto-drafts, Ctrl+S &amp; PDF export</span>
+                </div>
+                <span class="pill-ok">Linked</span>
+              </div>
+              <div class="preview-row">
+                <div>
+                  <strong>Subject Grade Sheets</strong><br />
+                  <span style="color: var(--muted); font-size: 0.74rem">Excel template, paste &amp; lock dates</span>
+                </div>
+                <span class="pill-note">Per Term</span>
+              </div>
+              <div class="preview-row">
+                <div>
+                  <strong>Consolidated Grades &amp; SF9</strong><br />
+                  <span style="color: var(--muted); font-size: 0.74rem">Single or batch A4 landscape PDFs</span>
+                </div>
+                <span class="pill-ok">Ready</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section id="features">
+        <div class="container">
+          <div class="section-head">
+            <h2>Everything a School Needs Without Spreadsheet Chaos</h2>
+            <p>
+              Designed for actual classroom workflows: clear roles, official DepEd forms, and clean exports even on slow
+              school connections.
+            </p>
+          </div>
+
+          <div class="features-grid">
+            <article class="feature-card">
+              <div class="feature-icon">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+              </div>
+              <h3>Private School Isolation</h3>
+              <p>
+                Every school gets its own dedicated Google Sheet and private branded link. Teachers never see other
+                schools or cross-school lists.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M17 1l4 4-4 4" />
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                  <path d="M7 23l-4-4 4-4" />
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                </svg>
+              </div>
+              <h3>Live SF1 &harr; SF2 &harr; SF9 Sync</h3>
+              <p>
+                Marking a learner Dropped Out or Transferred Out updates SF2, SF9, Consolidated Grades, and teacher
+                grade sheets immediately with clear status tags.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path d="M3 9h18M9 21V9" />
+                </svg>
+              </div>
+              <h3>Fast Grade Encoding &amp; Excel</h3>
+              <p>
+                Download formatted Excel templates, paste grades straight from spreadsheets, use arrow keys to move down
+                rows, and track term-to-term deltas automatically.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
+                </svg>
+              </div>
+              <h3>A4 Landscape SF9 PDFs</h3>
+              <p>
+                Export a single student or an entire 50-learner section into one clean A4 landscape PDF with dynamic
+                SF2 attendance months and auto-calculated age.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </div>
+              <h3>Strict Role Separation</h3>
+              <p>
+                Teachers edit only their assigned loads. Advisers manage only their advisory sections. Admins handle
+                approvals, term deadlines, unlock requests, and school branding.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+              </div>
+              <h3>7-Day Grace &amp; Safe Read-Only</h3>
+              <p>
+                If a plan expires, you still get a 7-day calendar grace period to finish encoding. Afterward, your data
+                stays viewable and exportable in read-only mode—never locked away.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pricing -->
+      <section class="section-alt" id="pricing">
+        <div class="container">
+          <div class="section-head">
+            <h2>Simple Annual Pricing per School Year</h2>
+            <p>Start as a solo adviser, share with a grade-level team, or roll out across your entire school.</p>
+          </div>
+
+          <div class="pricing-grid">
+            <!-- Solo -->
+            <article class="plan-card">
+              <div class="plan-top">
+                <h3 class="plan-name">Adviser Solo</h3>
+              </div>
+              <div class="plan-price tabular-nums">
+                <strong>&#8369;799</strong>
+                <span>/ school year</span>
+              </div>
+              <p class="plan-desc">1 advisory section. Invite all your subject teachers free.</p>
+              <ul class="plan-list">
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  1 advisory section
+                </li>
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  Unlimited subject teachers
+                </li>
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  SF1, SF2, SF9 &amp; Consolidated Grades
+                </li>
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  A4 landscape PDF exports
+                </li>
+              </ul>
+              <a
+                class="btn btn-dark"
+                href="https://script.google.com/macros/s/AKfycbxjl4V0IqX5_ouPvTzK4sEm1vxXdxfdsYX8KWiSa2b6fzfOtP3cQ6pSmwxUycQiWyyX/exec?mode=request"
+              >
+                Choose Adviser Solo
+              </a>
+            </article>
+
+            <!-- Team -->
+            <article class="plan-card">
+              <div class="plan-top">
+                <h3 class="plan-name">Team (5 Sections)</h3>
+              </div>
+              <div class="plan-price tabular-nums">
+                <strong>&#8369;2,499</strong>
+                <span>/ school year</span>
+              </div>
+              <p class="plan-desc">Best for a grade-level team sharing one portal link.</p>
+              <ul class="plan-list">
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  Up to 5 advisory sections
+                </li>
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  Unlimited subject teachers
+                </li>
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  School Admin approvals &amp; deadlines
+                </li>
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  Priority term-end support
+                </li>
+              </ul>
+              <a
+                class="btn btn-dark"
+                href="https://script.google.com/macros/s/AKfycbxjl4V0IqX5_ouPvTzK4sEm1vxXdxfdsYX8KWiSa2b6fzfOtP3cQ6pSmwxUycQiWyyX/exec?mode=request"
+              >
+                Choose Team
+              </a>
+            </article>
+
+            <!-- School -->
+            <article class="plan-card featured">
+              <div class="plan-top">
+                <h3 class="plan-name">Whole School</h3>
+                <span class="plan-tag">Best Value</span>
+              </div>
+              <div class="plan-price tabular-nums">
+                <strong>&#8369;6,000</strong>
+                <span>/ school year</span>
+              </div>
+              <p class="plan-desc">Unlimited sections, custom logo, and full school branding.</p>
+              <ul class="plan-list">
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  Unlimited sections
+                </li>
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  Custom school logo &amp; colors
+                </li>
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  Isolated Google Sheet per school
+                </li>
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  Priority onboarding &amp; support
+                </li>
+              </ul>
+              <a
+                class="btn btn-primary"
+                href="https://script.google.com/macros/s/AKfycbxjl4V0IqX5_ouPvTzK4sEm1vxXdxfdsYX8KWiSa2b6fzfOtP3cQ6pSmwxUycQiWyyX/exec?mode=request"
+              >
+                Choose Whole School
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- How to Pay -->
+      <section id="how-to-pay">
+        <div class="container">
+          <div class="section-head">
+            <h2>How to Pay &amp; Get Your Private Link</h2>
+            <p>Manual verification keeps setup simple and secure. Most activations are completed promptly after payment.</p>
+          </div>
+
+          <div class="pay-grid">
+            <ol class="steps">
+              <li class="step">
+                <span class="step-num tabular-nums">1</span>
+                <div>
+                  <h3>Scan the Maya / InstaPay QR</h3>
+                  <p>
+                    Open Maya, GCash, or any InstaPay-enabled bank app and send the exact amount for your chosen plan
+                    (<strong>&#8369;799</strong>, <strong>&#8369;2,499</strong>, or <strong>&#8369;6,000</strong>).
+                  </p>
+                </div>
+              </li>
+              <li class="step">
+                <span class="step-num tabular-nums">2</span>
+                <div>
+                  <h3>Save Your Reference Number &amp; Screenshot</h3>
+                  <p>Keep the transaction reference number and a screenshot of the confirmation receipt.</p>
+                </div>
+              </li>
+              <li class="step">
+                <span class="step-num tabular-nums">3</span>
+                <div>
+                  <h3>Submit the Request Access Form</h3>
+                  <p>
+                    Enter your school details, upload your optional logo and receipt screenshot, and submit. Once
+                    verified, we create your isolated spreadsheet and send your private school link.
+                  </p>
+                </div>
+              </li>
+            </ol>
+
+            <aside class="qr-card" aria-label="Payment QR Code">
+              <div>
+                <h3>Maya / InstaPay QR</h3>
+                <p>Scan with Maya, GCash, or any InstaPay-enabled bank</p>
+              </div>
+              <div class="qr-frame">
+                <img
+                  src="assets/maya_qr.jpg"
+                  alt="Maya InstaPay QR code for SINOP Grades Portal payment"
+                  loading="lazy"
+                  width="500"
+                  height="500"
+                />
+              </div>
+              <a
+                class="btn btn-primary"
+                style="inline-size: 100%"
+                href="https://script.google.com/macros/s/AKfycbxjl4V0IqX5_ouPvTzK4sEm1vxXdxfdsYX8KWiSa2b6fzfOtP3cQ6pSmwxUycQiWyyX/exec?mode=request"
+              >
+                Submit Payment &amp; School Details
+              </a>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="section-alt" id="faq">
+        <div class="container">
+          <div class="section-head">
+            <h2>Frequently Asked Questions</h2>
+          </div>
+
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>Can other schools see our learners or grades?</summary>
+              <p>
+                No. Every school is stored in its own separate Google Sheet and accessed through its own private link.
+                Public visitors never see a list of other schools.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>What happens when our school year plan expires?</summary>
+              <p>
+                You receive a 7-day calendar grace period (including weekends) where editing still works. After those 7
+                days, the portal switches to read-only mode so you can still view and export SF2, SF9, and Consolidated
+                Grades anytime until renewed.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>Do subject teachers have to pay separately?</summary>
+              <p>
+                No. All plans—including Adviser Solo—include unlimited subject teachers for your section(s) at no extra
+                cost.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>Can we upgrade from Adviser Solo to Team or Whole School later?</summary>
+              <p>
+                Yes. Your existing records stay intact. Just submit an upgrade request from your School Admin
+                <strong>Plan &amp; Billing</strong> card and we will update your section limit right away.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final CTA -->
+      <section>
+        <div class="container">
+          <div class="cta-band">
+            <div>
+              <h2>Ready to set up your school's grading workspace?</h2>
+              <p>Submit your school details and payment reference to get your isolated link.</p>
+            </div>
+            <a
+              class="btn btn-highlight"
+              href="https://script.google.com/macros/s/AKfycbxjl4V0IqX5_ouPvTzK4sEm1vxXdxfdsYX8KWiSa2b6fzfOtP3cQ6pSmwxUycQiWyyX/exec?mode=request"
+            >
+              Request Access Now
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img src="assets/sinop-logo.png" alt="" width="24" height="24" loading="lazy" />
+          <span>SINOP Grades Portal</span>
+        </div>
+        <span>Built by Teacher MJ &bull; Independent grading workspace for DepEd educators</span>
+      </div>
+    </footer>
+
+    <script>
+      // Adaptive single-tree navbar: inline when it fits, native popover when narrow
+      (() => {
+        const header = document.getElementById('site-header')
+        const inner = header?.querySelector('.header-inner')
+        const menu = document.getElementById('site-menu')
+        if (!header || !inner || !menu) return
+
+        // Conditional popover fallback only if unsupported
+        if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+          const script = document.createElement('script')
+          script.src = 'https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js'
+          document.head.appendChild(script)
+        }
+
+        let lastHeaderWidth = 0
+
+        function updateNav() {
+          const wasOpen = menu.matches(':popover-open')
+          const currentWidth = header.clientWidth
+          const currentlyWide = header.classList.contains('is-wide')
+          if (!currentlyWide && currentWidth <= lastHeaderWidth && lastHeaderWidth > 0) return
+          lastHeaderWidth = currentWidth
+
+          header.classList.add('is-measuring', 'is-wide')
+          menu.removeAttribute('popover')
+          const fits = inner.scrollWidth <= inner.clientWidth
+
+          if (!fits) {
+            header.classList.remove('is-wide')
+            menu.setAttribute('popover', 'auto')
+            if (wasOpen && typeof menu.showPopover === 'function') {
+              try {
+                menu.showPopover()
+              } catch {}
+            }
+          }
+
+          requestAnimationFrame(() => header.classList.remove('is-measuring'))
+        }
+
+        // Close mobile popover when clicking an in-page link
+        menu.addEventListener('click', (e) => {
+          if (
+            e.target.closest('a') &&
+            !header.classList.contains('is-wide') &&
+            typeof menu.hidePopover === 'function'
+          ) {
+            try {
+              menu.hidePopover()
+            } catch {}
+          }
+        })
+
+        const ro = new ResizeObserver(updateNav)
+        ro.observe(header)
+        ro.observe(menu)
+        updateNav()
+      })()
+    </script>
+  </body>
+</html>
